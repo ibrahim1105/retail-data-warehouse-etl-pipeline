@@ -1,0 +1,32 @@
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Mac system files
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Generated database
+retail_dw.db
+
+# Generated processed outputs
+data/processed/
+
+# Streamlit cache
+.streamlit/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment variables
+.env

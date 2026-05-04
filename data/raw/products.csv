@@ -1,0 +1,9 @@
+product_id,product_name,category,unit_price
+P001,Laptop,Electronics,2500
+P002,Mouse,Accessories,50
+P003,Keyboard,Accessories,120
+P004,Monitor,Electronics,800
+P005,Headphones,Accessories,150
+P006,Office Chair,Furniture,600
+P007,Desk,Furniture,900
+P008,Webcam,Electronics,300

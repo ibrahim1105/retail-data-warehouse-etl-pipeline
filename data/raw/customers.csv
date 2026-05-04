@@ -1,0 +1,9 @@
+customer_id,customer_name,email,city,country,signup_date
+C001,ibrahim farooqui,IBRAHIM@EMAIL.COM,Dubai,UAE,2025-01-10
+C002,saniya khan,SANIYA@EMAIL.COM,Dubai,UAE,2025-02-15
+C003,ahmed ali,AHMED@EMAIL.COM,Abu Dhabi,UAE,2025-03-01
+C004,fatima shaikh,FATIMA@EMAIL.COM,Sharjah,UAE,2025-03-20
+C005,hassan mirza,HASSAN@EMAIL.COM,Dubai,UAE,2025-04-05
+C006,ayesha begum,AYESHA@EMAIL.COM,Ajman,UAE,2025-04-15
+C007,omar siddiqui,OMAR@EMAIL.COM,Dubai,UAE,2025-05-01
+C008,maryam noor,MARYAM@EMAIL.COM,Abu Dhabi,UAE,2025-05-10
