@@ -1,30 +1,58 @@
-# Retail Data Warehouse ETL Pipeline
+# Retail Data Warehouse Pipeline with PostgreSQL Medallion Architecture
 
 ## Project Overview
 
-This project is an end-to-end ETL and data warehousing pipeline for a retail sales business.
+This project is an end-to-end retail data warehouse pipeline built using Python, pandas, PostgreSQL, SQLAlchemy, SQL, and Streamlit.
 
-The pipeline extracts raw CSV data, loads it into staging tables, validates data quality, transforms valid records into a star schema, runs SQL analytics queries, exports reporting outputs as CSV files, logs pipeline execution, and displays the final results in an interactive Streamlit dashboard.
+The pipeline follows a Medallion Architecture pattern:
 
-The project is built using Python, pandas, SQLite, SQL, and Streamlit.
+```text
+Raw CSV Files
+    ↓
+PostgreSQL Bronze Schema
+    ↓
+PostgreSQL Silver Schema
+    ↓
+PostgreSQL Gold Schema
+    ↓
+Analytics SQL Views
+    ↓
+Data Quality Summary
+    ↓
+CSV Reporting Outputs
+    ↓
+Streamlit Dashboard
+```
+
+The project started as a SQLite-based ETL project and was later migrated into a more production-style PostgreSQL architecture with Bronze, Silver, Gold, Analytics, and Data Quality schemas.
 
 ---
 
 ## Business Problem
 
-A retail company receives sales data from multiple source files, including customers, products, stores, orders, and order items.
+A retail business receives operational sales data from multiple source files, including customers, products, stores, orders, and order items.
 
-The raw data may contain quality issues such as missing dates, invalid customer IDs, invalid store IDs, invalid product IDs, and negative quantities.
+The raw data may contain quality issues such as:
+
+- Missing order dates
+- Invalid customer IDs
+- Invalid store IDs
+- Invalid product IDs
+- Invalid or negative quantities
+- Duplicate transaction IDs
+- Invalid email formats
+- Future-dated orders
 
 The goal of this project is to build a reliable data pipeline that:
 
-- Loads raw source files into a database
-- Validates data quality
-- Separates valid and rejected records
-- Builds analytics-ready warehouse tables
-- Produces business reporting outputs
-- Logs pipeline execution for monitoring and debugging
-- Displays final business KPIs and charts in a dashboard
+- Ingests raw retail data
+- Loads source data into a Bronze layer
+- Validates and separates valid/rejected records in Silver
+- Transforms validated data into a Gold star schema
+- Creates reusable SQL analytics views
+- Runs data quality and reconciliation checks
+- Exports dashboard-ready CSV outputs
+- Displays business insights in an interactive Streamlit dashboard
 
 ---
 
@@ -32,246 +60,119 @@ The goal of this project is to build a reliable data pipeline that:
 
 - Python
 - pandas
-- SQLite
+- PostgreSQL
+- SQLAlchemy
+- psycopg2
 - SQL
 - Streamlit
+- Shell scripting
 - VS Code
-- CSV files
-- Shell scripts
+- Git and GitHub
 
 ---
 
-## Project Architecture
+## Architecture
+
+### Bronze Layer
+
+The Bronze layer stores raw ingested data from CSV files.
+
+Example tables:
 
 ```text
-Raw CSV Files
-    ↓
-Staging Tables
-    ↓
-Validation Layer
-    ↓
-Transformation Layer
-    ↓
-Data Warehouse Tables
-    ↓
-Analytics Queries
-    ↓
-CSV Reporting Outputs
-    ↓
-Streamlit Dashboard
+bronze.stg_customers
+bronze.stg_products
+bronze.stg_stores
+bronze.stg_orders
+bronze.stg_order_items
 ```
 
----
-
-## Folder Structure
+Master/reference tables are fully refreshed:
 
 ```text
-retail_data_warehouse_project/
-│
-├── data/
-│   ├── raw/
-│   │   ├── customers.csv
-│   │   ├── products.csv
-│   │   ├── stores.csv
-│   │   ├── orders.csv
-│   │   └── order_items.csv
-│   │
-│   └── processed/
-│       ├── total_revenue.csv
-│       ├── revenue_by_product.csv
-│       ├── revenue_by_category.csv
-│       ├── revenue_by_store.csv
-│       ├── top_customers.csv
-│       ├── monthly_revenue.csv
-│       ├── revenue_by_payment_method.csv
-│       └── average_order_value.csv
-│
-├── logs/
-│   └── pipeline.log
-│
-├── sql/
-│
-├── src/
-│   ├── config.py
-│   ├── main.py
-│   ├── validate.py
-│   ├── transform.py
-│   ├── analytics.py
-│   └── dashboard.py
-│
-├── .gitignore
-├── README.md
-├── requirements.txt
-├── run_pipeline.sh
-└── run_dashboard.sh
+customers
+products
+stores
 ```
 
----
-
-## Data Sources
-
-The project uses five raw CSV files.
-
-### 1. customers.csv
-
-Contains customer master data.
-
-Example columns:
+Transactional tables are loaded incrementally:
 
 ```text
-customer_id
-customer_name
-email
-city
-country
-signup_date
+orders
+order_items
 ```
 
-### 2. products.csv
+Incremental loading is based on primary keys:
 
-Contains product master data.
-
-Example columns:
-
-```text
-product_id
-product_name
-category
-unit_price
-```
-
-### 3. stores.csv
-
-Contains store master data.
-
-Example columns:
-
-```text
-store_id
-store_name
-city
-country
-```
-
-### 4. orders.csv
-
-Contains order-level transaction data.
-
-Example columns:
-
-```text
-order_id
-customer_id
-store_id
-order_date
-payment_method
-```
-
-### 5. order_items.csv
-
-Contains product-level order details.
-
-Example columns:
-
-```text
-order_item_id
-order_id
-product_id
-quantity
-```
-
----
-
-## Pipeline Stages
-
-### 1. Extract and Staging
-
-The pipeline reads raw CSV files from:
-
-```text
-data/raw/
-```
-
-Each raw file is loaded into a SQLite staging table.
-
-| Source File | Staging Table |
+| Table | Incremental Key |
 |---|---|
-| customers.csv | stg_customers |
-| products.csv | stg_products |
-| stores.csv | stg_stores |
-| orders.csv | stg_orders |
-| order_items.csv | stg_order_items |
-
-The staging layer preserves the raw source data before validation and transformation.
+| bronze.stg_orders | order_id |
+| bronze.stg_order_items | order_item_id |
 
 ---
 
-### 2. Data Validation
+### Silver Layer
 
-The validation layer checks the quality and consistency of the staging data.
+The Silver layer validates Bronze data and separates clean records from rejected records.
+
+Example tables:
+
+```text
+silver.valid_orders
+silver.valid_order_items
+silver.rejected_orders
+silver.rejected_order_items
+```
 
 Validation rules include:
 
-| Table | Validation Rule |
+| Dataset | Validation Rule |
 |---|---|
-| orders | order_date must not be missing |
-| orders | customer_id must exist in customers |
-| orders | store_id must exist in stores |
-| order_items | order_id must exist in valid orders |
-| order_items | product_id must exist in products |
-| order_items | quantity must be greater than zero |
+| Orders | order_date must not be missing |
+| Orders | customer_id must exist in customer master |
+| Orders | store_id must exist in store master |
+| Orders | duplicate order_id records are rejected except first occurrence |
+| Order Items | order_id must exist in valid orders |
+| Order Items | product_id must exist in product master |
+| Order Items | quantity must be numeric |
+| Order Items | quantity must be greater than zero |
+| Order Items | duplicate order_item_id records are rejected except first occurrence |
 
-The validation process creates four tables:
-
-```text
-valid_orders
-valid_order_items
-rejected_orders
-rejected_order_items
-```
-
-Rejected records are saved separately with a rejection reason.
-
-This makes the pipeline auditable and easier to debug.
+Rejected records are stored with a `rejection_reason` column for auditability.
 
 ---
 
-### 3. Transformation Layer
+### Gold Layer
 
-The transformation layer creates clean dimension and fact tables.
+The Gold layer contains analytics-ready dimension and fact tables.
 
-Final warehouse tables:
+Example tables:
 
 ```text
-dim_customers
-dim_products
-dim_stores
-dim_dates
-fact_sales
+gold.dim_customers
+gold.dim_products
+gold.dim_stores
+gold.dim_dates
+gold.fact_sales
 ```
 
-#### Dimension Tables
+The Gold layer follows a star schema:
 
-Dimension tables store descriptive business data.
-
-Examples:
-
-- dim_customers
-- dim_products
-- dim_stores
-- dim_dates
-
-#### Fact Table
-
-The fact table stores measurable business events.
+```text
+                 gold.dim_customers
+                        |
+gold.dim_products — gold.fact_sales — gold.dim_stores
+                        |
+                  gold.dim_dates
+```
 
 The main fact table is:
 
 ```text
-fact_sales
+gold.fact_sales
 ```
 
-It contains sales transaction details such as:
+It contains:
 
 ```text
 order_id
@@ -294,392 +195,474 @@ quantity × unit_price
 
 ---
 
-## Star Schema
+### Analytics Layer
 
-The final warehouse model follows a simple star schema.
+The Analytics schema contains reusable SQL views for reporting.
+
+Example views:
 
 ```text
-                 dim_customers
-                       |
-dim_products  —   fact_sales   —  dim_stores
-                       |
-                   dim_dates
+analytics.vw_revenue_by_product
+analytics.vw_revenue_by_category
+analytics.vw_revenue_by_store
+analytics.vw_top_customers
+analytics.vw_monthly_revenue
+analytics.vw_payment_method_revenue
+analytics.vw_total_revenue
+analytics.vw_average_order_value
+analytics.vw_gold_summary
+analytics.vw_reconciliation_summary
 ```
 
-This design is suitable for reporting and dashboarding because fact data can be joined with descriptive dimensions.
+These views provide a reusable semantic/reporting layer for dashboards and downstream analytics.
 
 ---
 
-### 4. Analytics Layer
+### Data Quality Layer
 
-The analytics layer runs SQL queries on the warehouse tables.
+The Data Quality schema stores pipeline quality checks.
 
-It answers business questions such as:
+Example table:
 
-- What is the total revenue?
-- Which products generated the highest revenue?
-- Which product categories perform best?
-- Which stores generate the most sales?
-- Which customers spent the most?
-- What is the monthly revenue trend?
-- Which payment methods generate the most revenue?
-- What is the average order value?
+```text
+dq.data_quality_summary
+```
+
+The data quality layer checks:
+
+- Completeness
+- Validity
+- Uniqueness
+- Consistency
+- Accuracy
+- Timeliness
+- Reconciliation
+
+Example checks:
+
+| Dimension | Example Check |
+|---|---|
+| Completeness | order_date should not be missing |
+| Validity | customer_id should exist in customer master |
+| Uniqueness | order_id should be unique |
+| Consistency | customer email should contain @ |
+| Accuracy | total_amount should equal quantity × unit_price |
+| Timeliness | order_date should not be in the future |
+| Reconciliation | Bronze count should equal Silver valid + rejected count |
+
+The data quality output is saved both to PostgreSQL and CSV:
+
+```text
+dq.data_quality_summary
+data/processed/data_quality_summary.csv
+```
 
 ---
 
-## Analytics Output Files
-
-Analytics results are exported to:
+## Project Structure
 
 ```text
-data/processed/
+retail_data_warehouse_project/
+│
+├── data/
+│   ├── raw/
+│   │   ├── customers.csv
+│   │   ├── products.csv
+│   │   ├── stores.csv
+│   │   ├── orders.csv
+│   │   └── order_items.csv
+│   │
+│   ├── raw_backup_small/
+│   │   └── original small sample CSV files
+│   │
+│   └── processed/
+│       ├── total_revenue.csv
+│       ├── average_order_value.csv
+│       ├── revenue_by_product.csv
+│       ├── revenue_by_category.csv
+│       ├── revenue_by_store.csv
+│       ├── top_customers.csv
+│       ├── monthly_revenue.csv
+│       ├── revenue_by_payment_method.csv
+│       ├── gold_summary.csv
+│       ├── reconciliation_summary.csv
+│       └── data_quality_summary.csv
+│
+├── legacy_sqlite/
+│   ├── main.py
+│   ├── validate.py
+│   ├── transform.py
+│   ├── analytics.py
+│   ├── data_quality.py
+│   ├── sql_views.py
+│   ├── create_views.sql
+│   └── run_pipeline.sh
+│
+├── sql/
+│   └── postgres_create_views.sql
+│
+├── src/
+│   ├── config.py
+│   ├── database.py
+│   ├── generate_sample_data.py
+│   ├── bronze_load.py
+│   ├── silver_validation.py
+│   ├── gold_transform.py
+│   ├── postgres_sql_views.py
+│   ├── postgres_data_quality.py
+│   ├── postgres_analytics.py
+│   └── dashboard.py
+│
+├── .env.example
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── run_postgres_pipeline.sh
+├── run_dashboard.sh
+├── run_project.sh
+└── run_postgres_*.sh
 ```
 
-Output files:
+---
+
+## Data Sources
+
+The project uses five raw CSV files:
 
 | File | Description |
 |---|---|
-| total_revenue.csv | Overall revenue |
-| revenue_by_product.csv | Revenue grouped by product |
-| revenue_by_category.csv | Revenue grouped by category |
-| revenue_by_store.csv | Revenue grouped by store |
-| top_customers.csv | Customers ranked by spending |
-| monthly_revenue.csv | Monthly revenue trend |
-| revenue_by_payment_method.csv | Revenue by payment method |
-| average_order_value.csv | Average order value |
+| customers.csv | Customer master data |
+| products.csv | Product master data |
+| stores.csv | Store master data |
+| orders.csv | Order-level transaction data |
+| order_items.csv | Product-level order line data |
 
-These files can be opened in Excel, used in Power BI/Tableau, or displayed in the Streamlit dashboard.
+The project also includes a synthetic data generator:
+
+```text
+src/generate_sample_data.py
+```
+
+This script can generate a larger realistic dataset:
+
+```text
+customers.csv       ~1,500 rows
+products.csv        ~200 rows
+stores.csv          ~50 rows
+orders.csv          ~50,000 rows
+order_items.csv     ~80,000 rows
+```
+
+The generated data intentionally includes data quality issues such as missing dates, invalid IDs, duplicate IDs, negative quantities, and invalid email formats.
 
 ---
 
-### 5. Dashboard Layer
+## Environment Variables
 
-The project includes an interactive Streamlit dashboard.
+PostgreSQL credentials should be provided through environment variables rather than hardcoded in source code.
 
-The dashboard displays:
+Create a local `.env` file if needed, but do not commit it to GitHub.
 
-- Total revenue
-- Average order value
-- Total orders
-- Total quantity sold
-- Revenue by product
-- Revenue by category
-- Revenue by store
-- Monthly revenue trend
-- Top customers
-- Revenue by payment method
+Use `.env.example` as a template:
 
-The dashboard reads analytics CSV files from:
-
-```text
-data/processed/
+```env
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_DB=retail_dw
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your_postgres_password
 ```
 
-The dashboard script is located at:
+For local terminal usage, export your password before running the pipeline:
 
-```text
-src/dashboard.py
+```bash
+export POSTGRES_PASSWORD="your_actual_password"
 ```
 
 ---
 
-## Logging
+## Setup Instructions
 
-The pipeline writes execution logs to:
+### 1. Clone the repository
 
-```text
-logs/pipeline.log
-```
-
-The log file records:
-
-- Pipeline start time
-- Pipeline end time
-- Files processed
-- Rows extracted
-- Tables loaded
-- Validation status
-- Rejected record counts
-- Transformation status
-- Analytics status
-- Error details if the pipeline fails
-
-This helps with monitoring and debugging.
-
----
-
-## Configuration
-
-The project uses a central configuration file:
-
-```text
-src/config.py
-```
-
-This file stores common project settings such as:
-
-- Raw data folder path
-- Processed data folder path
-- Database path
-- Log file path
-- Raw file to staging table mappings
-- Analytics output file names
-
-This keeps the project cleaner and avoids hardcoding paths across multiple files.
-
----
-
-## How to Run the Project
-
-### 1. Open the project folder
-
-Open the project folder in VS Code:
-
-```text
-retail_data_warehouse_project
+```bash
+git clone <your-repository-url>
+cd retail_data_warehouse_project
 ```
 
 ### 2. Install dependencies
-
-Run:
-
-```bash
-pip3 install -r requirements.txt
-```
-
-or:
 
 ```bash
 python3 -m pip install -r requirements.txt
 ```
 
-### 3. Run the ETL pipeline
+### 3. Start PostgreSQL
 
-You can run the ETL pipeline directly using:
+Make sure PostgreSQL is running locally on port `5432`.
 
-```bash
-python3 src/main.py
-```
-
-Or using the helper script:
+Check connection:
 
 ```bash
-./run_pipeline.sh
+psql -U postgres -d retail_dw
 ```
 
-The pipeline will:
+### 4. Create database and schemas
 
-1. Load raw CSV files into staging tables
-2. Validate data quality
-3. Create valid and rejected record tables
-4. Build dimension and fact tables
-5. Run analytics queries
-6. Export CSV outputs
-7. Write logs to `logs/pipeline.log`
+Inside PostgreSQL, create the database if it does not already exist:
 
-### 4. Run the Streamlit dashboard
+```sql
+CREATE DATABASE retail_dw;
+```
 
-Before running the dashboard, make sure the pipeline has been executed at least once:
+Connect to the database:
+
+```sql
+\c retail_dw
+```
+
+Create schemas:
+
+```sql
+CREATE SCHEMA IF NOT EXISTS bronze;
+CREATE SCHEMA IF NOT EXISTS silver;
+CREATE SCHEMA IF NOT EXISTS gold;
+CREATE SCHEMA IF NOT EXISTS analytics;
+CREATE SCHEMA IF NOT EXISTS dq;
+```
+
+Exit psql:
+
+```sql
+\q
+```
+
+### 5. Set PostgreSQL password locally
 
 ```bash
-./run_pipeline.sh
+export POSTGRES_PASSWORD="your_actual_password"
 ```
 
-Then start the dashboard using:
+### 6. Test PostgreSQL connection from Python
+
+```bash
+python3 src/database.py
+```
+
+Expected output:
+
+```text
+Successfully connected to PostgreSQL database: retail_dw
+```
+
+---
+
+## How to Generate Synthetic Data
+
+To generate the larger synthetic dataset:
+
+```bash
+python3 src/generate_sample_data.py
+```
+
+This writes fresh CSV files into:
+
+```text
+data/raw/
+```
+
+Before generating new data, the original small sample files can be backed up in:
+
+```text
+data/raw_backup_small/
+```
+
+---
+
+## How to Run the PostgreSQL Pipeline
+
+Run the full PostgreSQL pipeline:
+
+```bash
+./run_postgres_pipeline.sh
+```
+
+This executes:
+
+```text
+Step 1: Bronze load
+Step 2: Silver validation
+Step 3: Gold transformation
+Step 4: SQL views creation
+Step 5: Data quality checks
+Step 6: Analytics CSV exports
+```
+
+The script stops immediately if any step fails.
+
+---
+
+## How to Run Individual Pipeline Layers
+
+Run Bronze only:
+
+```bash
+./run_postgres_bronze.sh
+```
+
+Run Silver only:
+
+```bash
+./run_postgres_silver.sh
+```
+
+Run Gold only:
+
+```bash
+./run_postgres_gold.sh
+```
+
+Create analytics views:
+
+```bash
+./run_postgres_views.sh
+```
+
+Run data quality checks:
+
+```bash
+./run_postgres_data_quality.sh
+```
+
+Export analytics CSVs:
+
+```bash
+./run_postgres_analytics.sh
+```
+
+---
+
+## How to Run the Dashboard
+
+After running the PostgreSQL pipeline, start the Streamlit dashboard:
 
 ```bash
 ./run_dashboard.sh
 ```
 
-Or run it directly:
+Or run directly:
 
 ```bash
 python3 -m streamlit run src/dashboard.py
 ```
 
-The dashboard will usually open at:
+The dashboard usually opens at:
 
 ```text
 http://localhost:8501
 ```
 
-### 5. Check generated outputs
+To run the pipeline and dashboard together:
 
-Analytics CSV files will be created in:
-
-```text
-data/processed/
-```
-
-This folder will contain analytics CSV outputs such as:
-
-```text
-total_revenue.csv
-revenue_by_product.csv
-revenue_by_category.csv
-revenue_by_store.csv
-top_customers.csv
-monthly_revenue.csv
-revenue_by_payment_method.csv
-average_order_value.csv
-```
-
-### 6. Check pipeline logs
-
-Pipeline logs will be created in:
-
-```text
-logs/pipeline.log
+```bash
+./run_project.sh
 ```
 
 ---
 
-## Data Quality Handling
+## Dashboard Features
 
-This project intentionally includes invalid records to demonstrate validation.
-
-Examples of rejected records:
-
-| Issue | Example |
-|---|---|
-| Invalid customer ID | customer_id C999 does not exist |
-| Invalid store ID | store_id S999 does not exist |
-| Missing order date | order_date is blank |
-| Invalid product ID | product_id P999 does not exist |
-| Negative quantity | quantity is less than zero |
-
-Rejected data is not deleted silently. It is stored in rejection tables for investigation.
-
----
-
-## Final Database Tables
-
-After the pipeline runs, `retail_dw.db` contains the following tables.
-
-### Staging Tables
-
-```text
-stg_customers
-stg_products
-stg_stores
-stg_orders
-stg_order_items
-```
-
-### Validation Tables
-
-```text
-valid_orders
-valid_order_items
-rejected_orders
-rejected_order_items
-```
-
-### Warehouse Tables
-
-```text
-dim_customers
-dim_products
-dim_stores
-dim_dates
-fact_sales
-```
-
----
-
-## Analytics Output Files
-
-Analytics results are exported to:
-
-```text
-data/processed/
-```
-
-| File | Description |
-|---|---|
-| total_revenue.csv | Overall revenue |
-| revenue_by_product.csv | Revenue grouped by product |
-| revenue_by_category.csv | Revenue grouped by category |
-| revenue_by_store.csv | Revenue grouped by store |
-| top_customers.csv | Customers ranked by spending |
-| monthly_revenue.csv | Monthly revenue trend |
-| revenue_by_payment_method.csv | Revenue by payment method |
-| average_order_value.csv | Average order value |
-
----
-
-## Dashboard
-
-The project includes an interactive Streamlit dashboard located at:
-
-```text
-src/dashboard.py
-```
-
-The dashboard displays:
+The Streamlit dashboard shows:
 
 - Total revenue
 - Average order value
 - Total orders
 - Total quantity sold
-- Revenue by product
+- Top N products by revenue
 - Revenue by category
-- Revenue by store
+- Top N stores by revenue
+- Revenue by payment method
 - Monthly revenue trend
 - Top customers
-- Revenue by payment method
+- Data quality check status
+- Layer reconciliation summary
+
+The dashboard is designed for larger datasets using Top N controls and expandable detail tables.
 
 ---
 
-## Helper Scripts
+## Analytics Output Files
 
-The project includes two shell scripts.
-
-### run_pipeline.sh
-
-Runs the full ETL pipeline.
-
-```bash
-./run_pipeline.sh
-```
-
-Equivalent command:
-
-```bash
-python3 src/main.py
-```
-
-### run_dashboard.sh
-
-Runs the Streamlit dashboard.
-
-```bash
-./run_dashboard.sh
-```
-
-Equivalent command:
-
-```bash
-python3 -m streamlit run src/dashboard.py
-```
-
----
-
-## GitHub Notes
-
-The `.gitignore` file excludes generated files such as:
+The PostgreSQL analytics layer exports dashboard-ready CSV files to:
 
 ```text
-retail_dw.db
-logs/
 data/processed/
-__pycache__/
-.DS_Store
 ```
 
-These files can be recreated by running the pipeline.
+Output files include:
 
-This keeps the GitHub repository clean and focused on source code, raw sample data, and documentation.
+| File | Description |
+|---|---|
+| total_revenue.csv | Overall revenue |
+| average_order_value.csv | Average order value |
+| revenue_by_product.csv | Product-level revenue |
+| revenue_by_category.csv | Category-level revenue |
+| revenue_by_store.csv | Store-level revenue |
+| top_customers.csv | Customer spending summary |
+| monthly_revenue.csv | Monthly revenue trend |
+| revenue_by_payment_method.csv | Payment method revenue |
+| gold_summary.csv | Gold layer summary |
+| reconciliation_summary.csv | Bronze/Silver/Gold reconciliation |
+| data_quality_summary.csv | Data quality checks |
+
+---
+
+## Reconciliation Checks
+
+The project includes reconciliation views to confirm that records are not silently lost between layers.
+
+Example checks:
+
+```text
+Bronze orders = Silver valid orders + Silver rejected orders
+
+Bronze order items = Silver valid order items + Silver rejected order items
+
+Silver valid order items = Gold fact_sales rows
+```
+
+These checks are exposed through:
+
+```text
+analytics.vw_reconciliation_summary
+```
+
+and exported as:
+
+```text
+data/processed/reconciliation_summary.csv
+```
+
+---
+
+## Legacy SQLite Version
+
+The project originally started as a SQLite-based ETL pipeline.
+
+The older SQLite version has been moved to:
+
+```text
+legacy_sqlite/
+```
+
+The main production-style version is now the PostgreSQL pipeline.
+
+Use:
+
+```bash
+./run_postgres_pipeline.sh
+```
+
+for the current version.
 
 ---
 
@@ -687,24 +670,25 @@ This keeps the GitHub repository clean and focused on source code, raw sample da
 
 This project demonstrates:
 
-- ETL pipeline development
-- Data extraction from CSV files
-- Loading data into SQLite
-- Staging table design
+- Python ETL pipeline development
+- PostgreSQL data warehousing
+- Medallion Architecture
+- Bronze/Silver/Gold data modelling
+- Incremental loading
 - Data validation
 - Rejected record handling
-- Data transformation using pandas
-- Data warehouse modelling
-- Star schema design
-- Fact and dimension table creation
-- SQL analytics
-- CSV report generation
-- Logging and error handling
-- Centralised configuration
-- Modular Python project structure
-- Streamlit dashboard development
-- Shell scripting for project execution
-- Portfolio-ready project documentation
+- Data quality checks
+- Reconciliation checks
+- Star schema modelling
+- Fact and dimension table design
+- SQL analytics views
+- SQLAlchemy database connectivity
+- CSV output generation
+- Streamlit dashboarding
+- Shell scripting
+- Environment variable based configuration
+- Git/GitHub project management
+- Portfolio-ready documentation
 
 ---
 
@@ -712,24 +696,32 @@ This project demonstrates:
 
 Possible future enhancements:
 
-- Replace SQLite with PostgreSQL
-- Add orchestration using Apache Airflow
-- Add Docker setup
-- Add incremental loading
-- Add unit tests
-- Add data quality checks using Great Expectations
-- Store outputs as Parquet files
-- Add Slowly Changing Dimension Type 2 logic for customer history
-- Deploy the Streamlit dashboard online
-- Connect the warehouse outputs to Power BI or Tableau
-- Add CI/CD pipeline checks using GitHub Actions
+- Dockerise PostgreSQL and the pipeline
+- Add Apache Airflow orchestration
+- Add pytest unit tests
+- Add GitHub Actions CI checks
+- Add dbt models for SQL transformations
+- Add Slowly Changing Dimension Type 2 logic
+- Add API ingestion
+- Add streaming ingestion using Kafka
+- Deploy the Streamlit dashboard
+- Add PostgreSQL indexes and performance tuning
+- Add production-style logging tables
+
+---
+
+## Explanation
+
+A concise explanation of this project:
+
+> I built a PostgreSQL-based retail data warehouse pipeline following Medallion Architecture. The pipeline ingests raw CSV files into a Bronze schema, validates and separates clean and rejected records in Silver, transforms validated data into Gold dimension and fact tables, creates reusable analytics SQL views, runs data quality and reconciliation checks, exports dashboard-ready CSV files, and visualises insights through a Streamlit dashboard. I also implemented incremental Bronze loading for transactional tables and used environment variables for secure database configuration.
 
 ---
 
 ## Project Summary
 
-This project simulates a real-world retail data pipeline.
+This project simulates a real-world retail data engineering pipeline.
 
-It takes raw operational sales data, validates it, transforms it into a star schema, produces analytics-ready outputs, and displays business insights through an interactive dashboard.
+It demonstrates how raw operational data can be ingested, validated, transformed, reconciled, and served for analytics using a PostgreSQL-based Medallion Architecture.
 
-The final result is a mini retail data warehouse that supports reporting, dashboarding, and data quality monitoring.
+The final output is a working mini retail data warehouse with analytics views, data quality monitoring, CSV reporting outputs, and an interactive dashboard.

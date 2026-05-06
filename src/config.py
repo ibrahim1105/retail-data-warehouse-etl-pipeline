@@ -1,18 +1,30 @@
+import os
 from pathlib import Path
-
 
 # Base project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
 # Data directories
 RAW_DATA_DIR = BASE_DIR / "data" / "raw"
 PROCESSED_DATA_DIR = BASE_DIR / "data" / "processed"
-
+SQL_DIR = BASE_DIR / "sql"
 
 # Database
 DATABASE_PATH = BASE_DIR / "retail_dw.db"
 
+# Database engine selection
+# Options: "sqlite" or "postgres"
+DB_TYPE = "sqlite"
+
+
+# PostgreSQL connection settings
+POSTGRES_CONFIG = {
+    "host": os.getenv("POSTGRES_HOST", "localhost"),
+    "port": int(os.getenv("POSTGRES_PORT", 5432)),
+    "database": os.getenv("POSTGRES_DB", "retail_dw"),
+    "user": os.getenv("POSTGRES_USER", "postgres"),
+    "password": os.getenv("POSTGRES_PASSWORD", ""),
+}
 
 # Logs
 LOG_FILE_PATH = BASE_DIR / "logs" / "pipeline.log"
@@ -27,6 +39,21 @@ RAW_TABLES = {
     "order_items.csv": "stg_order_items",
 }
 
+# Tables that should be loaded incrementally.
+# Key = staging table name
+# Value = primary key column used to detect new records
+
+INCREMENTAL_TABLE_KEYS = {
+    "stg_orders": "order_id",
+    "stg_order_items": "order_item_id",
+}
+
+# PostgreSQL schema names
+BRONZE_SCHEMA = "bronze"
+SILVER_SCHEMA = "silver"
+GOLD_SCHEMA = "gold"
+ANALYTICS_SCHEMA = "analytics"
+DQ_SCHEMA = "dq"
 
 # Final warehouse tables
 WAREHOUSE_TABLES = {
@@ -48,4 +75,5 @@ ANALYTICS_OUTPUT_FILES = {
     "monthly_revenue": "monthly_revenue.csv",
     "revenue_by_payment_method": "revenue_by_payment_method.csv",
     "average_order_value": "average_order_value.csv",
+    "data_quality_summary": "data_quality_summary.csv",
 }

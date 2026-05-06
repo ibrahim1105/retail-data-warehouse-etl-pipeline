@@ -2,11 +2,18 @@ import logging
 import pandas as pd
 import sqlite3
 
-from config import RAW_DATA_DIR, DATABASE_PATH, LOG_FILE_PATH, RAW_TABLES
+from config import (
+    RAW_DATA_DIR,
+    DATABASE_PATH,
+    LOG_FILE_PATH,
+    RAW_TABLES,
+    INCREMENTAL_TABLE_KEYS,
+)
 from validate import run_validation
 from transform import run_transformations
+from data_quality import run_data_quality_checks
+from sql_views import run_sql_views
 from analytics import run_analytics
-
 
 def setup_logging():
     """
@@ -48,14 +55,72 @@ def extract_csv(file_path):
     df = pd.read_csv(file_path)
     return df
 
+def table_exists(conn, table_name):
+    """
+    Check whether a table already exists in SQLite.
+    """
+
+    query = """
+    SELECT name
+    FROM sqlite_master
+    WHERE type = 'table'
+      AND name = ?;
+    """
+
+    result = pd.read_sql_query(query, conn, params=(table_name,))
+
+    return not result.empty
 
 def load_to_staging(df, table_name, conn):
     """
     Load a DataFrame into a SQLite staging table.
-    If the table already exists, replace it.
-    """
-    df.to_sql(table_name, conn, if_exists="replace", index=False)
 
+    Master/reference tables are fully refreshed.
+    Transaction tables are loaded incrementally.
+    """
+
+    # Full refresh for master/reference tables
+    if table_name not in INCREMENTAL_TABLE_KEYS:
+        df.to_sql(table_name, conn, if_exists="replace", index=False)
+
+        logging.info(f"Full refresh completed for table: {table_name}")
+
+        return len(df)
+
+    # Incremental load for transaction tables
+    primary_key = INCREMENTAL_TABLE_KEYS[table_name]
+
+    # If the incremental table does not exist yet, create it and load all rows
+    if not table_exists(conn, table_name):
+        df.to_sql(table_name, conn, if_exists="replace", index=False)
+
+        logging.info(f"Initial incremental table created: {table_name}")
+
+        return len(df)
+
+    # Read existing primary keys from the database table
+    existing_keys_query = f"SELECT {primary_key} FROM {table_name};"
+
+    existing_keys_df = pd.read_sql_query(existing_keys_query, conn)
+
+    existing_keys = set(existing_keys_df[primary_key].astype(str))
+
+    # Convert incoming primary key to string for safe comparison
+    df[primary_key] = df[primary_key].astype(str)
+
+    # Keep only records whose primary key does not already exist
+    new_rows_df = df[~df[primary_key].isin(existing_keys)].copy()
+
+    if new_rows_df.empty:
+        logging.info(f"No new rows found for incremental table: {table_name}")
+        return 0
+
+    # Append only new rows
+    new_rows_df.to_sql(table_name, conn, if_exists="append", index=False)
+
+    logging.info(f"Incremental load completed for table: {table_name}")
+
+    return len(new_rows_df)
 
 def run_pipeline():
     """
@@ -84,9 +149,10 @@ def run_pipeline():
 
             logging.info(f"Rows extracted from {file_name}: {len(df)}")
 
-            load_to_staging(df, table_name, conn)
+            rows_loaded = load_to_staging(df, table_name, conn)
 
-            logging.info(f"Loaded data into staging table: {table_name}")
+            logging.info(f"Rows loaded into staging table {table_name}: {rows_loaded}"
+)
 
         logging.info("Starting validation step.")
         run_validation(conn)
@@ -95,6 +161,14 @@ def run_pipeline():
         logging.info("Starting transformation step.")
         run_transformations(conn)
         logging.info("Transformation step completed.")
+
+        logging.info("Starting data quality step.")
+        run_data_quality_checks(conn)
+        logging.info("Data quality step completed.")
+
+        logging.info("Starting SQL views step.")
+        run_sql_views(conn)
+        logging.info("SQL views step completed.")
 
         logging.info("Starting analytics step.")
         run_analytics(conn)

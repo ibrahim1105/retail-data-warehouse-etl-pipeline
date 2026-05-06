@@ -1,9 +1,201 @@
 product_id,product_name,category,unit_price
-P001,Laptop,Electronics,2500
-P002,Mouse,Accessories,50
-P003,Keyboard,Accessories,120
-P004,Monitor,Electronics,800
-P005,Headphones,Accessories,150
-P006,Office Chair,Furniture,600
-P007,Desk,Furniture,900
-P008,Webcam,Electronics,300
+P00001,Printer Model 398,Electronics,6566.72
+P00002,Blender Model 393,Kitchen,392.96
+P00003,Cabinet Model 178,Furniture,3428.06
+P00004,Stapler Model 235,Office Supplies,496.48
+P00005,Stapler Model 114,Office Supplies,595.73
+P00006,Toaster Model 705,Kitchen,-100.0
+P00007,Soundbar Model 927,Audio,148.57
+P00008,Kettle Model 285,Home Appliances,3227.58
+P00009,Tablet Model 186,Electronics,7755.09
+P00010,Toaster Model 957,Kitchen,401.8
+P00011,Screen Protector Model 343,Mobile,5455.0
+P00012,Desk Model 691,Furniture,2977.29
+P00013,Gaming Mouse Model 757,Gaming,2482.97
+P00014,Mouse Model 271,Accessories,376.57
+P00015,Soundbar Model 587,Audio,599.46
+P00016,Dumbbells Model 488,Fitness,2781.51
+P00017,Screen Protector Model 368,Mobile,1588.62
+P00018,Smartphone Model 395,Mobile,7454.17
+P00019,Microphone Model 794,Audio,259.39
+P00020,Smart Watch Model 142,Fitness,524.85
+P00021,Smart Watch Model 462,Fitness,3831.31
+P00022,Wireless Charger Model 767,Mobile,6937.67
+P00023,Console Model 373,Gaming,6517.37
+P00024,Desk Lamp Model 698,Office Supplies,319.01
+P00025,Iron Model 788,Home Appliances,2416.59
+P00026,Fan Model 445,Home Appliances,2759.21
+P00027,Bookshelf Model 660,Furniture,190.73
+P00028,Laptop Model 112,Electronics,3584.37
+P00029,Treadmill Model 801,Fitness,1866.88
+P00030,Iron Model 390,Home Appliances,1119.8
+P00031,Laptop Model 734,Electronics,1189.56
+P00032,Mixer Model 955,Kitchen,181.29
+P00033,Mixer Model 224,Kitchen,569.38
+P00034,Mouse Model 976,Accessories,487.7
+P00035,Earbuds Model 882,Mobile,7249.23
+P00036,Toaster Model 213,Kitchen,559.57
+P00037,Stapler Model 578,Office Supplies,531.78
+P00038,HDMI Cable Model 564,Accessories,738.93
+P00039,Paper Ream Model 808,Office Supplies,723.68
+P00040,Console Model 265,Gaming,6355.48
+P00041,Notebook Model 491,Office Supplies,316.99
+P00042,Tablet Model 932,Electronics,2484.99
+P00043,Headphones Model 603,Audio,783.74
+P00044,Fan Model 502,Home Appliances,837.0
+P00045,Headphones Model 247,Audio,437.1
+P00046,Phone Case Model 728,Mobile,5325.04
+P00047,Amplifier Model 365,Audio,91.6
+P00048,Mouse Model 685,Accessories,584.76
+P00049,Headphones Model 609,Audio,127.59
+P00050,Laptop Model 780,Electronics,3428.63
+P00051,Table Model 437,Furniture,3632.78
+P00052,Blender Model 627,Kitchen,569.01
+P00053,Microphone Model 546,Audio,329.09
+P00054,Charger Model 331,Accessories,12.61
+P00055,Headphones Model 680,Audio,432.89
+P00056,Console Model 798,Gaming,2771.21
+P00057,Printer Model 762,Electronics,1180.0
+P00058,Yoga Mat Model 182,Fitness,3388.55
+P00059,Desk Lamp Model 307,Office Supplies,149.53
+P00060,Smart TV Model 776,Electronics,1932.52
+P00061,Smartphone Model 745,Mobile,5666.32
+P00062,Headphones Model 747,Audio,356.01
+P00063,Vacuum Cleaner Model 136,Home Appliances,893.41
+P00064,Toaster Model 600,Kitchen,317.13
+P00065,Smart Watch Model 415,Fitness,2073.78
+P00066,Headphones Model 137,Audio,278.04
+P00067,Headset Model 143,Gaming,3541.31
+P00068,Iron Model 783,Home Appliances,2164.01
+P00069,Dumbbells Model 858,Fitness,2380.48
+P00070,Mouse Model 853,Accessories,121.86
+P00071,Smart TV Model 733,Electronics,843.51
+P00072,Office Chair Model 276,Furniture,2585.75
+P00073,Notebook Model 567,Office Supplies,492.87
+P00074,Blender Model 937,Kitchen,655.8
+P00075,Laptop Bag Model 709,Accessories,641.35
+P00076,Microwave Model 923,Home Appliances,930.17
+P00077,Headset Model 794,Gaming,3515.06
+P00078,HDMI Cable Model 689,Accessories,441.25
+P00079,Gaming Keyboard Model 882,Gaming,841.9
+P00080,Bookshelf Model 164,Furniture,614.87
+P00081,Sofa Model 272,Furniture,2830.74
+P00082,Dumbbells Model 549,Fitness,1088.03
+P00083,Blender Model 236,Kitchen,88.97
+P00084,Rice Cooker Model 896,Kitchen,134.63
+P00085,Headphones Model 106,Audio,15.71
+P00086,HDMI Cable Model 767,Accessories,479.05
+P00087,Paper Ream Model 810,Office Supplies,647.86
+P00088,Amplifier Model 229,Audio,172.87
+P00089,File Folder Model 561,Office Supplies,335.5
+P00090,Cabinet Model 808,Furniture,294.84
+P00091,Table Model 611,Furniture,2506.39
+P00092,HDMI Cable Model 946,Accessories,628.24
+P00093,Controller Model 104,Gaming,4682.83
+P00094,Microwave Model 642,Home Appliances,3910.65
+P00095,Coffee Maker Model 983,Kitchen,611.29
+P00096,Resistance Bands Model 324,Fitness,1937.23
+P00097,Air Purifier Model 154,Home Appliances,895.82
+P00098,Table Model 964,Furniture,3879.01
+P00099,Microphone Model 280,Audio,136.21
+P00100,Laptop Model 760,Electronics,3231.45
+P00101,Kettle Model 357,Home Appliances,1437.03
+P00102,Headphones Model 206,Audio,594.93
+P00103,Dumbbells Model 261,Fitness,3174.14
+P00104,Earphones Model 218,Audio,65.98
+P00105,Iron Model 555,Home Appliances,2431.92
+P00106,Controller Model 303,Gaming,6103.15
+P00107,Gaming Keyboard Model 897,Gaming,1326.0
+P00108,Microwave Model 342,Home Appliances,2990.33
+P00109,Kettle Model 325,Home Appliances,433.09
+P00110,Rice Cooker Model 155,Kitchen,713.49
+P00111,Desk Model 724,Furniture,1901.71
+P00112,Power Bank Model 239,Mobile,3933.05
+P00113,Iron Model 467,Home Appliances,3905.89
+P00114,Air Purifier Model 230,Home Appliances,273.56
+P00115,Blender Model 387,Kitchen,117.84
+P00116,Microphone Model 528,Audio,145.25
+P00117,Gaming Keyboard Model 402,Gaming,5027.27
+P00118,Toaster Model 691,Kitchen,776.41
+P00119,Microwave Model 521,Home Appliances,3449.35
+P00120,Bluetooth Speaker Model 705,Audio,384.06
+P00121,Soundbar Model 114,Audio,586.71
+P00122,Vacuum Cleaner Model 435,Home Appliances,1821.86
+P00123,Fan Model 252,Home Appliances,3667.96
+P00124,Smart TV Model 145,Electronics,800.44
+P00125,Amplifier Model 887,Audio,408.33
+P00126,Wireless Charger Model 503,Mobile,4094.52
+P00127,Laptop Bag Model 607,Accessories,200.0
+P00128,Treadmill Model 809,Fitness,2967.38
+P00129,Vacuum Cleaner Model 467,Home Appliances,1288.79
+P00130,Mouse Model 591,Accessories,538.54
+P00131,Table Model 570,Furniture,3453.0
+P00132,Blender Model 565,Kitchen,376.37
+P00133,Table Model 515,Furniture,862.04
+P00134,Headset Model 575,Gaming,5779.27
+P00135,Printer Model 172,Electronics,3386.59
+P00136,Gaming Chair Model 133,Gaming,2724.42
+P00137,Desk Lamp Model 727,Office Supplies,438.52
+P00138,Iron Model 182,Home Appliances,2538.75
+P00139,Headset Model 156,Gaming,4360.52
+P00140,Gaming Mouse Model 213,Gaming,3372.16
+P00141,Earphones Model 141,Audio,298.8
+P00142,Table Model 672,Furniture,2863.76
+P00143,Smart Watch Model 892,Fitness,938.14
+P00144,Gaming Keyboard Model 652,Gaming,1351.68
+P00145,Amplifier Model 870,Audio,468.29
+P00146,Iron Model 879,Home Appliances,1017.93
+P00147,Console Model 615,Gaming,5601.7
+P00148,Notebook Model 164,Office Supplies,304.52
+P00149,Microphone Model 613,Audio,426.08
+P00150,Laptop Bag Model 826,Accessories,430.2
+P00151,Yoga Mat Model 562,Fitness,2540.66
+P00152,Keyboard Model 568,Accessories,78.97
+P00153,Phone Case Model 395,Mobile,7686.92
+P00154,Mouse Model 268,Accessories,227.99
+P00155,Sofa Model 254,Furniture,3518.72
+P00156,Smart Watch Model 123,Fitness,1278.7
+P00157,Dumbbells Model 585,Fitness,1484.8
+P00158,Amplifier Model 760,Audio,26.97
+P00159,Microwave Model 122,Home Appliances,3506.41
+P00160,Fan Model 760,Home Appliances,1443.13
+P00161,Coffee Maker Model 771,Kitchen,520.38
+P00162,Controller Model 707,Gaming,5493.92
+P00163,Resistance Bands Model 555,Fitness,1913.33
+P00164,Toaster Model 908,Kitchen,252.13
+P00165,Pen Set Model 595,Office Supplies,303.8
+P00166,Notebook Model 251,Office Supplies,288.97
+P00167,Bluetooth Speaker Model 733,Audio,740.06
+P00168,Yoga Mat Model 286,Fitness,3896.84
+P00169,Desk Model 343,Furniture,600.13
+P00170,Gaming Chair Model 229,Gaming,3806.66
+P00171,Gaming Keyboard Model 310,Gaming,4718.65
+P00172,Printer Model 424,Electronics,7835.17
+P00173,Bookshelf Model 559,Furniture,2228.49
+P00174,Cabinet Model 408,Furniture,617.74
+P00175,Smart TV Model 611,Electronics,6263.89
+P00176,Soundbar Model 259,Audio,13.39
+P00177,Resistance Bands Model 439,Fitness,2641.89
+P00178,Paper Ream Model 396,Office Supplies,775.99
+P00179,Mixer Model 250,Kitchen,641.67
+P00180,Soundbar Model 805,Audio,98.73
+P00181,Headphones Model 242,Audio,545.63
+P00182,USB Cable Model 125,Accessories,327.29
+P00183,Kettle Model 465,Home Appliances,506.05
+P00184,Camera Model 756,Electronics,1963.62
+P00185,Dumbbells Model 900,Fitness,3752.31
+P00186,Pen Set Model 123,Office Supplies,76.04
+P00187,Amplifier Model 787,Audio,766.52
+P00188,Exercise Bike Model 299,Fitness,2038.29
+P00189,Cookware Set Model 623,Kitchen,755.29
+P00190,Controller Model 251,Gaming,5869.73
+P00191,Power Bank Model 495,Mobile,3296.23
+P00192,Stapler Model 459,Office Supplies,253.39
+P00193,Earphones Model 189,Audio,180.4
+P00194,Amplifier Model 525,Audio,644.91
+P00195,Pen Set Model 925,Office Supplies,585.12
+P00196,Earbuds Model 524,Mobile,1546.76
+P00197,Cookware Set Model 188,Kitchen,123.48
+P00198,Paper Ream Model 988,Office Supplies,424.99
+P00199,Gaming Mouse Model 704,Gaming,6170.86
+P00200,Mouse Model 519,Accessories,514.66

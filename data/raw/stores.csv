@@ -1,5 +1,51 @@
 store_id,store_name,city,country
-S001,Dubai Mall Store,Dubai,UAE
-S002,Marina Store,Dubai,UAE
-S003,Abu Dhabi Central,Abu Dhabi,UAE
-S004,Sharjah City Centre,Sharjah,UAE
+S0001,Ras Al Khaimah Store 1,Ras Al Khaimah,UAE
+S0002,Umm Al Quwain Store 2,Umm Al Quwain,UAE
+S0003,Sharjah Store 3,Sharjah,UAE
+S0004,Al Ain Store 4,Al Ain,UAE
+S0005,Sharjah Store 5,Sharjah,UAE
+S0006,Ajman Store 6,Ajman,UAE
+S0007,Sharjah Store 7,Sharjah,UAE
+S0008,Umm Al Quwain Store 8,Umm Al Quwain,UAE
+S0009,Ras Al Khaimah Store 9,Ras Al Khaimah,UAE
+S0010,Al Ain Store 10,Al Ain,UAE
+S0011,Dubai Store 11,Dubai,UAE
+S0012,Ras Al Khaimah Store 12,Ras Al Khaimah,UAE
+S0013,Ras Al Khaimah Store 13,Ras Al Khaimah,UAE
+S0014,Al Ain Store 14,Al Ain,UAE
+S0015,Al Ain Store 15,Al Ain,UAE
+S0016,Ajman Store 16,Ajman,UAE
+S0017,Dubai Store 17,Dubai,UAE
+S0018,Dubai Store 18,Dubai,UAE
+S0019,Sharjah Store 19,Sharjah,UAE
+S0020,Ras Al Khaimah Store 20,Ras Al Khaimah,UAE
+S0021,Ras Al Khaimah Store 21,Ras Al Khaimah,UAE
+S0022,Al Ain Store 22,Al Ain,UAE
+S0023,Abu Dhabi Store 23,Abu Dhabi,UAE
+S0024,Ras Al Khaimah Store 24,Ras Al Khaimah,UAE
+S0025,Umm Al Quwain Store 25,Umm Al Quwain,UAE
+S0026,Sharjah Store 26,Sharjah,UAE
+S0027,Al Ain Store 27,Al Ain,UAE
+S0028,Ajman Store 28,Ajman,UAE
+S0029,Dubai Store 29,Dubai,UAE
+S0030,Abu Dhabi Store 30,Abu Dhabi,UAE
+S0031,Ras Al Khaimah Store 31,Ras Al Khaimah,UAE
+S0032,Al Ain Store 32,Al Ain,UAE
+S0033,Abu Dhabi Store 33,Abu Dhabi,UAE
+S0034,Fujairah Store 34,Fujairah,UAE
+S0035,Al Ain Store 35,Al Ain,UAE
+S0036,Umm Al Quwain Store 36,Umm Al Quwain,UAE
+S0037,Ras Al Khaimah Store 37,Ras Al Khaimah,UAE
+S0038,Al Ain Store 38,Al Ain,UAE
+S0039,Abu Dhabi Store 39,Abu Dhabi,UAE
+S0040,Fujairah Store 40,Fujairah,UAE
+S0041,Dubai Store 41,Dubai,UAE
+S0042,Ras Al Khaimah Store 42,Ras Al Khaimah,UAE
+S0043,Sharjah Store 43,Sharjah,UAE
+S0044,Dubai Store 44,Dubai,UAE
+S0045,Sharjah Store 45,Sharjah,UAE
+S0046,Fujairah Store 46,Fujairah,UAE
+S0047,Al Ain Store 47,Al Ain,UAE
+S0048,Sharjah Store 48,Sharjah,UAE
+S0049,Fujairah Store 49,Fujairah,UAE
+S0050,Sharjah Store 50,Sharjah,UAE

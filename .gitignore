@@ -16,7 +16,7 @@ env/
 logs/
 *.log
 
-# Generated database
+# SQLite generated database
 retail_dw.db
 
 # Generated processed outputs
@@ -28,5 +28,14 @@ data/processed/
 # Jupyter notebook checkpoints
 .ipynb_checkpoints/
 
-# Environment variables
+# Environment variables / secrets
 .env
+
+# PostgreSQL local dumps/backups
+*.dump
+*.backup
+*.sql.gz
+
+# Temporary files
+tmp/
+temp/
