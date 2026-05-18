@@ -42,6 +42,31 @@ def export_view_to_csv(engine, view_name, output_file_name, order_by=None):
 
     return df
 
+def export_schema_object_to_csv(engine, schema_name, object_name, output_file_name, order_by=None):
+    """
+    Export any PostgreSQL table or view from any schema to a CSV file.
+    """
+
+    query = f"SELECT * FROM {schema_name}.{object_name}"
+
+    if order_by:
+        query += f" ORDER BY {order_by}"
+
+    query += ";"
+
+    logging.info(f"Exporting {schema_name}.{object_name} to {output_file_name}")
+
+    df = pd.read_sql_query(query, engine)
+
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    output_path = PROCESSED_DATA_DIR / output_file_name
+
+    df.to_csv(output_path, index=False)
+
+    logging.info(f"Saved {len(df):,} rows to {output_path}")
+
+    return df
 
 def run_postgres_analytics_exports():
     """
@@ -118,6 +143,38 @@ def run_postgres_analytics_exports():
         engine,
         "vw_reconciliation_summary",
         "reconciliation_summary.csv"
+    )
+
+    export_schema_object_to_csv(
+    engine,
+    "dq",
+    "vw_latest_reconciliation_audit",
+    "latest_reconciliation_audit.csv",
+    order_by="audit_id"
+    )
+
+    export_schema_object_to_csv(
+    engine,
+    "dq",
+    "vw_reconciliation_audit_summary",
+    "reconciliation_audit_summary.csv",
+    order_by="entity_name, reconciliation_status"
+    )
+
+    export_schema_object_to_csv(
+    engine,
+    "dq",
+    "pipeline_reconciliation_audit",
+    "reconciliation_audit_history.csv",
+    order_by="audit_timestamp DESC, audit_id DESC"
+    )
+
+    export_schema_object_to_csv(
+    engine,
+    "gold",
+    "dim_customers_scd2",
+    "dim_customers_scd2.csv",
+    order_by="customer_id, effective_from"
     )
 
     logging.info("PostgreSQL analytics export layer completed successfully.")

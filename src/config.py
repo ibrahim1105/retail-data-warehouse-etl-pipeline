@@ -55,6 +55,11 @@ GOLD_SCHEMA = "gold"
 ANALYTICS_SCHEMA = "analytics"
 DQ_SCHEMA = "dq"
 
+# API ingestion settings
+EXCHANGE_RATE_API_URL = "https://open.er-api.com/v6/latest"
+BASE_CURRENCY = "AED"
+TARGET_CURRENCIES = ["USD", "GBP", "INR", "EUR"]
+
 # Final warehouse tables
 WAREHOUSE_TABLES = {
     "dim_customers": "dim_customers",

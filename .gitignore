@@ -16,6 +16,10 @@ env/
 logs/
 *.log
 
+# Airflow generated files
+airflow/logs/
+airflow/*.pid
+
 # SQLite generated database
 retail_dw.db
 

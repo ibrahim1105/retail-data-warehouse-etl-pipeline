@@ -78,17 +78,32 @@ def get_database_connection():
 
 def test_postgres_connection():
     """
-    Test PostgreSQL connection by running a simple SELECT query.
+    Test PostgreSQL connection by running simple diagnostic queries.
     """
 
     engine = create_postgres_engine()
 
     with engine.connect() as connection:
-        result = connection.execute(text("SELECT current_database();"))
-        database_name = result.scalar()
+        database_name = connection.execute(
+            text("SELECT current_database();")
+        ).scalar()
+
+        current_user = connection.execute(
+            text("SELECT current_user;")
+        ).scalar()
+
+        server_address = connection.execute(
+            text("SELECT inet_server_addr();")
+        ).scalar()
+
+        server_port = connection.execute(
+            text("SELECT inet_server_port();")
+        ).scalar()
 
     print(f"Successfully connected to PostgreSQL database: {database_name}")
-
+    print(f"Connected user: {current_user}")
+    print(f"Server address: {server_address}")
+    print(f"Server port: {server_port}")
 
 if __name__ == "__main__":
     test_postgres_connection()

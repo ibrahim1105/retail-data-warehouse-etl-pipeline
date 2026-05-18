@@ -3,3 +3,4 @@ streamlit
 pytest
 sqlalchemy
 psycopg2-binary
+requests
